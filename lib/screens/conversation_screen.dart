@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/app_controller.dart';
 import '../models/prototype_session.dart';
 import '../models/travel_request.dart';
+import '../theme/travel_theme.dart';
 import 'itinerary_screen.dart';
 
 class ConversationScreen extends StatefulWidget {
@@ -104,16 +105,32 @@ class _ConversationScreenState extends State<ConversationScreen> {
           }
         });
         return Scaffold(
-          backgroundColor: const Color(0xFFFAF9F5),
+          backgroundColor: TravelColors.canvas,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFAF9F5),
+            backgroundColor: TravelColors.canvas,
             title: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('旅行规划', style: TextStyle(fontSize: 17)),
+                const Text(
+                  '旅行规划',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
                 Text(
                   isPlanning ? 'AIOS 正在协作' : '会话 · ${session.destination}',
-                  style: const TextStyle(fontSize: 11, color: Colors.black54),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: TravelColors.inkMuted,
+                    height: 1.15,
+                  ),
                 ),
               ],
             ),
@@ -138,7 +155,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
               Expanded(
                 child: ListView(
                   controller: _messagesScrollController,
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                   children: [
                     for (final message in session.messages) ...[
                       _ChatBubble(
@@ -204,12 +221,11 @@ class _ConversationIntro extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8E6DC)),
+      decoration: TravelColors.cardDecoration(radius: 18),
+      child: const Text(
+        '我会先整理目的地和旅行偏好，再为你生成路线。你也可以随时补充要求。',
+        style: TextStyle(color: TravelColors.ink, height: 1.5),
       ),
-      child: const Text('我会先整理目的地和旅行偏好，再为你生成路线。你也可以随时补充要求。'),
     );
   }
 }
@@ -227,17 +243,24 @@ class _ChatBubble extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 320),
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-        decoration: BoxDecoration(
-          color: isUser ? const Color(0xFF1F3B2C) : Colors.white,
-          borderRadius: BorderRadius.circular(17),
-          border: isUser ? null : Border.all(color: const Color(0xFFE8E6DC)),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: isUser
+            ? const BoxDecoration(
+                color: TravelColors.primary,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
+                  bottomRight: Radius.circular(4),
+                ),
+              )
+            : TravelColors.cardDecoration(radius: 18),
         child: Text(
           text,
           style: TextStyle(
-            color: isUser ? Colors.white : const Color(0xFF252A26),
-            height: 1.45,
+            color: isUser ? Colors.white : TravelColors.ink,
+            height: 1.5,
+            fontSize: 14.5,
           ),
         ),
       ),
@@ -264,10 +287,15 @@ class _ProgressCard extends StatelessWidget {
     final failed = status == SessionStatus.failed;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF3EF),
+        color: failed ? TravelColors.warningBg : TravelColors.primarySoft,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: failed
+              ? TravelColors.warningBorder
+              : TravelColors.primary.withValues(alpha: 0.12),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,19 +306,22 @@ class _ProgressCard extends StatelessWidget {
                 const SizedBox(
                   width: 17,
                   height: 17,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: TravelColors.primary,
+                  ),
                 )
               else if (failed)
                 const Icon(
-                  Icons.error_outline,
+                  Icons.error_outline_rounded,
                   size: 19,
-                  color: Color(0xFF9B3D31),
+                  color: TravelColors.danger,
                 )
               else
                 const Icon(
-                  Icons.check_circle,
+                  Icons.check_circle_rounded,
                   size: 19,
-                  color: Color(0xFF1F3B2C),
+                  color: TravelColors.primary,
                 ),
               const SizedBox(width: 9),
               Text(
@@ -299,46 +330,75 @@ class _ProgressCard extends StatelessWidget {
                     : failed
                     ? '规划未完成'
                     : '规划完成',
-                style: const TextStyle(
-                  color: Color(0xFF1F3B2C),
+                style: TextStyle(
+                  color: failed ? TravelColors.danger : TravelColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          if (events.isNotEmpty)
+          if (events.isNotEmpty) ...[
+            const SizedBox(height: 8),
             Text(
               events.last.title,
-              style: const TextStyle(color: Colors.black54, height: 1.4),
+              style: const TextStyle(
+                color: TravelColors.inkMuted,
+                height: 1.4,
+                fontSize: 13.5,
+              ),
             ),
+          ],
           if (events.length > 1)
             Material(
-              color: const Color(0xFFEEF3EF),
-              child: ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: 8),
-                title: Text('查看事件记录（${events.length}）'),
-                children: [
-                  for (final event in events)
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
-                        Icons.check_circle_outline,
-                        size: 18,
-                        color: Color(0xFF456D52),
-                      ),
-                      title: Text(event.title),
-                      subtitle: Text(event.detail),
+              color: Colors.transparent,
+              child: Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 4),
+                  visualDensity: VisualDensity.compact,
+                  title: Text(
+                    '查看事件记录（${events.length}）',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: TravelColors.primaryText,
                     ),
-                ],
+                  ),
+                  children: [
+                    for (final event in events)
+                      ListTile(
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(
+                          Icons.check_circle_outline,
+                          size: 16,
+                          color: TravelColors.primary,
+                        ),
+                        title: Text(
+                          event.title,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          event.detail,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: TravelColors.inkMuted,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           if (errorMessage != null) ...[
+            const SizedBox(height: 6),
             Text(
               errorMessage!,
-              style: const TextStyle(color: Color(0xFF8B332A), height: 1.4),
+              style: const TextStyle(color: TravelColors.danger, height: 1.4),
             ),
             if (onRetry != null)
               Align(
@@ -370,29 +430,40 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8E6DC)),
-      ),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
+      decoration: TravelColors.cardDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            isPrevious ? '上一版行程仍可查看' : '本次行程摘要',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              const Icon(
+                Icons.auto_stories_outlined,
+                size: 16,
+                color: TravelColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                isPrevious ? '上一版行程仍可查看' : '本次行程摘要',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: TravelColors.inkMuted,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(
             itinerary.route,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1F3B2C),
+              color: TravelColors.primary,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -401,21 +472,31 @@ class _SummaryCard extends StatelessWidget {
               _SummaryPill(
                 '约 ¥${itinerary.estimatedTotalCny.toStringAsFixed(0)}',
               ),
-              const _SummaryPill('待确认开放时间'),
+              const _SummaryPill(
+                '待确认开放时间',
+                warning: true,
+              ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: Tooltip(
               message: '查看行程',
-              child: OutlinedButton.icon(
+              child: FilledButton.icon(
                 onPressed: onOpen,
-                icon: const Icon(Icons.map_outlined),
-                label: const Text('查看行程'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF1F3B2C),
-                  minimumSize: const Size.fromHeight(48),
+                icon: const Icon(Icons.map_outlined, size: 19),
+                label: const Text(
+                  '查看行程',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: TravelColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
               ),
             ),
@@ -427,16 +508,41 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _SummaryPill extends StatelessWidget {
-  const _SummaryPill(this.text);
+  const _SummaryPill(this.text, {this.warning = false});
 
   final String text;
+  final bool warning;
 
   @override
-  Widget build(BuildContext context) => Chip(
-    label: Text(text),
-    backgroundColor: const Color(0xFFF3F2EC),
-    side: BorderSide.none,
-    visualDensity: VisualDensity.compact,
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+    decoration: BoxDecoration(
+      color: warning ? TravelColors.warningBg : TravelColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(18),
+      border: warning ? Border.all(color: TravelColors.warningBorder) : null,
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (warning) ...[
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 14,
+            color: TravelColors.warningInk,
+          ),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: warning ? TravelColors.warningInk : TravelColors.primaryText,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -456,10 +562,10 @@ class _Composer extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 9, 14, 12),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Color(0xFFE8E6DC))),
+          color: TravelColors.surface,
+          border: Border(top: BorderSide(color: TravelColors.border)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -474,20 +580,29 @@ class _Composer extends StatelessWidget {
                 onSubmitted: enabled ? (_) => onSend() : null,
                 decoration: InputDecoration(
                   hintText: enabled ? '继续补充你的想法…' : '正在生成行程…',
+                  hintStyle: const TextStyle(color: TravelColors.inkMuted),
                   filled: true,
-                  fillColor: const Color(0xFFFAF9F5),
+                  fillColor: TravelColors.canvas,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                    horizontal: 16,
                     vertical: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: TravelColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: TravelColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: TravelColors.primary),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: 8),
             IconButton.filled(
               tooltip: '发送追问',
               onPressed: enabled ? onSend : null,
@@ -496,7 +611,7 @@ class _Composer extends StatelessWidget {
                 semanticLabel: '发送追问',
               ),
               style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFF1F3B2C),
+                backgroundColor: TravelColors.primary,
                 foregroundColor: Colors.white,
                 minimumSize: const Size(48, 48),
               ),

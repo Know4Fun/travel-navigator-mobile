@@ -10,6 +10,7 @@ import 'screens/history_screen.dart';
 import 'screens/planning_screen.dart';
 import 'network/api_client.dart';
 import 'services/secure_token_store.dart';
+import 'theme/travel_theme.dart';
 
 void main() {
   runApp(const MainApp());
@@ -74,18 +75,12 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    const forest = Color(0xFF1F3B2C);
     return MaterialApp(
-      title: 'Travel Navigator',
+      title: '觅途',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
       navigatorObservers: [travelRouteObserver],
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: forest),
-        scaffoldBackgroundColor: const Color(0xFFFAF9F5),
-        appBarTheme: const AppBarTheme(foregroundColor: forest),
-      ),
+      theme: buildTravelTheme(),
       home: _home(),
     );
   }
@@ -288,7 +283,7 @@ class _BetaCodeScreenState extends State<_BetaCodeScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Travel Navigator',
+                      '觅途',
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
                             color: const Color(0xFF1F3B2C),

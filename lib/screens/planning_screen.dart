@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/travel_request.dart';
 import '../services/speech_input.dart';
+import '../theme/travel_theme.dart';
 
 class PlanningScreen extends StatefulWidget {
   const PlanningScreen({
@@ -25,9 +26,6 @@ class PlanningScreen extends StatefulWidget {
 
 class _PlanningScreenState extends State<PlanningScreen>
     with WidgetsBindingObserver, RouteAware {
-  static const _forest = Color(0xFF1F3B2C);
-  static const _linen = Color(0xFFFAF9F5);
-
   final _promptController = TextEditingController();
   final _destinationController = TextEditingController();
   final _daysController = TextEditingController();
@@ -189,21 +187,33 @@ class _PlanningScreenState extends State<PlanningScreen>
         _preferencesController.text.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: _linen,
+      backgroundColor: TravelColors.canvas,
       appBar: AppBar(
-        backgroundColor: _linen,
+        backgroundColor: TravelColors.canvas,
         surfaceTintColor: Colors.transparent,
         titleSpacing: 20,
         title: Row(
           children: [
-            const Icon(Icons.explore_rounded, color: _forest, size: 25),
-            const SizedBox(width: 8),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: TravelColors.primarySoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.explore_rounded,
+                color: TravelColors.primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Travel Navigator',
+                '觅途',
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: _forest,
+                  color: TravelColors.primary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
                 ),
@@ -235,25 +245,27 @@ class _PlanningScreenState extends State<PlanningScreen>
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
         children: [
           Text(
             '把下一段旅程，交给灵感。',
             style: theme.textTheme.labelLarge?.copyWith(
-              color: _forest.withValues(alpha: 0.72),
-              letterSpacing: 0.3,
+              color: TravelColors.inkMuted,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             '这次想去哪儿玩？',
             style: theme.textTheme.headlineMedium?.copyWith(
-              color: _forest,
+              color: TravelColors.primary,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
+              height: 1.2,
+              letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           _PromptCard(
             controller: _promptController,
             listening: _listening,
@@ -262,26 +274,28 @@ class _PlanningScreenState extends State<PlanningScreen>
           const SizedBox(height: 16),
           Row(
             children: [
-              Text(
-                '从一个主题开始',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: _forest,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  '从一个主题开始',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: TravelColors.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '灵感快捷入口',
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: Colors.black54,
+                  color: TravelColors.inkMuted,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 9,
-            runSpacing: 9,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _ThemeChip(
                 icon: Icons.location_city_rounded,
@@ -300,7 +314,7 @@ class _PlanningScreenState extends State<PlanningScreen>
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           _FilterCard(
             selected: filtersSelected,
             destination: _destinationController.text,
@@ -308,32 +322,52 @@ class _PlanningScreenState extends State<PlanningScreen>
             budget: _budgetController.text,
             onTap: _showFilters,
           ),
-          const SizedBox(height: 18),
-          Text(
-            '由 AIOS 多智能体协作生成 · 行程可随时继续调整',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: Colors.black54),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: TravelColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.hub_outlined,
+                  size: 16,
+                  color: TravelColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '由 AIOS 多智能体协作生成 · 行程可随时继续调整',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: TravelColors.inkMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Tooltip(
             message: '开始规划',
             child: FilledButton.icon(
               key: const ValueKey('submit-planning'),
               onPressed: _submit,
               style: FilledButton.styleFrom(
-                backgroundColor: _forest,
+                backgroundColor: TravelColors.primary,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(54),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(28),
                 ),
               ),
-              icon: const Icon(Icons.auto_awesome_rounded),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 20),
               label: const Text(
                 '开始规划',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -367,55 +401,64 @@ class _PromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE8E6DC)),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: TravelColors.cardDecoration(radius: 22),
       child: Column(
         children: [
-          TextField(
-            key: const ValueKey('trip-prompt'),
-            controller: controller,
-            minLines: 4,
-            maxLines: 6,
-            textInputAction: TextInputAction.newline,
-            decoration: const InputDecoration(
-              hintText: '例如：上海出发，大同和北京五天，总预算 7500 元……',
-              border: InputBorder.none,
-              isDense: true,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+            child: TextField(
+              key: const ValueKey('trip-prompt'),
+              controller: controller,
+              minLines: 3,
+              maxLines: 6,
+              textInputAction: TextInputAction.newline,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: TravelColors.ink,
+              ),
+              decoration: const InputDecoration(
+                hintText: '例如：上海出发，大同和北京五天，总预算 7500 元……',
+                hintStyle: TextStyle(color: TravelColors.inkMuted),
+                border: InputBorder.none,
+                isDense: true,
+              ),
             ),
           ),
-          const Divider(height: 16, color: Color(0xFFE8E6DC)),
-          Row(
-            children: [
-              IconButton(
-                tooltip: listening ? '停止语音输入' : '语音输入',
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                onPressed: onToggleSpeech,
-                icon: Icon(
-                  listening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                  semanticLabel: listening ? '停止语音输入' : '语音输入',
+          Container(
+            padding: const EdgeInsets.fromLTRB(8, 4, 14, 4),
+            decoration: const BoxDecoration(
+              color: TravelColors.surfaceMuted,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(21)),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: listening ? '停止语音输入' : '语音输入',
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  onPressed: onToggleSpeech,
+                  icon: Icon(
+                    listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                    semanticLabel: listening ? '停止语音输入' : '语音输入',
+                  ),
+                  color: listening ? TravelColors.danger : TravelColors.primary,
                 ),
-                color: const Color(0xFF1F3B2C),
-              ),
-              const Expanded(
-                child: Text(
-                  '描述你的想法，AI 会帮你完善行程',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                Expanded(
+                  child: Text(
+                    listening ? '正在聆听中文语音，说完可先编辑再发送' : '描述你的想法，AI 会帮你完善行程',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: TravelColors.inkMuted,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -438,14 +481,16 @@ class _ThemeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionChip(
       onPressed: onTap,
-      avatar: Icon(icon, size: 18, color: const Color(0xFF1F3B2C)),
+      avatar: Icon(icon, size: 17, color: TravelColors.primary),
       label: Text(label),
-      backgroundColor: const Color(0xFFEEF3EF),
-      side: BorderSide.none,
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+      backgroundColor: TravelColors.surface,
+      side: const BorderSide(color: TravelColors.border),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
       labelStyle: const TextStyle(
-        color: Color(0xFF1F3B2C),
+        color: TravelColors.primaryText,
         fontWeight: FontWeight.w600,
+        fontSize: 13,
       ),
     );
   }
@@ -476,22 +521,39 @@ class _FilterCard extends StatelessWidget {
     return Tooltip(
       message: '筛选条件',
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: TravelColors.surface,
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           key: const ValueKey('open-filters'),
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 64),
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFE8E6DC)),
-              borderRadius: BorderRadius.circular(16),
+            constraints: const BoxConstraints(minHeight: 68),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: TravelColors.cardDecoration(
+              radius: 18,
+              color: Colors.transparent,
+              borderColor: selected
+                  ? TravelColors.primary.withValues(alpha: 0.35)
+                  : TravelColors.border,
             ),
             child: Row(
               children: [
-                const Icon(Icons.tune_rounded, color: Color(0xFF1F3B2C)),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? TravelColors.primarySoft
+                        : TravelColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.tune_rounded,
+                    color: TravelColors.primary,
+                    size: 20,
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -500,16 +562,24 @@ class _FilterCard extends StatelessWidget {
                     children: [
                       const Text(
                         '筛选条件',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: TravelColors.ink,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         details.isEmpty ? '目的地、天数、预算与偏好' : details.join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black54,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: selected
+                              ? TravelColors.primaryText
+                              : TravelColors.inkMuted,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                         ),
                       ),
                     ],
@@ -518,13 +588,13 @@ class _FilterCard extends StatelessWidget {
                 if (selected)
                   const Icon(
                     Icons.check_circle_rounded,
-                    color: Color(0xFF1F3B2C),
+                    color: TravelColors.primary,
                     size: 20,
                   )
                 else
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: Colors.black45,
+                    color: TravelColors.inkMuted,
                   ),
               ],
             ),
@@ -600,8 +670,11 @@ class _FiltersSheet extends StatelessWidget {
             child: FilledButton(
               onPressed: () => Navigator.pop(context),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF1F3B2C),
+                backgroundColor: TravelColors.primary,
                 minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
               ),
               child: const Text('保存筛选'),
             ),
@@ -634,7 +707,7 @@ class _SettingsSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('执行模式', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(value: 'concurrent', label: Text('并行')),
@@ -646,9 +719,14 @@ class _SettingsSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text('模型档位', style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
           DropdownButtonFormField<String?>(
             initialValue: modelPreset,
-            decoration: const InputDecoration(border: OutlineInputBorder()),
+            decoration: InputDecoration(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             items: const [
               DropdownMenuItem<String?>(value: null, child: Text('默认')),
               DropdownMenuItem<String?>(
@@ -715,7 +793,7 @@ class _SheetFrame extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: TravelColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SingleChildScrollView(
@@ -728,20 +806,20 @@ class _SheetFrame extends StatelessWidget {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD8D5C8),
+                    color: TravelColors.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: const Color(0xFF1F3B2C),
+                  color: TravelColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               child,
             ],
           ),

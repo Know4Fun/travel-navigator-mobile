@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/app_controller.dart';
 import '../models/prototype_session.dart';
+import '../theme/travel_theme.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
@@ -48,7 +49,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF9B3D31),
+              backgroundColor: TravelColors.danger,
             ),
             child: const Text('删除行程'),
           ),
@@ -61,15 +62,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F5),
+      backgroundColor: TravelColors.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF9F5),
-        title: const Text('历史行程'),
+        backgroundColor: TravelColors.canvas,
+        title: const Text(
+          '历史行程',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
             child: TextField(
               key: const ValueKey('history-search'),
               controller: _searchController,
@@ -79,12 +83,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
               },
               decoration: InputDecoration(
                 hintText: '搜索标题或目的地',
-                prefixIcon: const Icon(Icons.search),
+                hintStyle: const TextStyle(color: TravelColors.inkMuted),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: TravelColors.inkMuted,
+                ),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: '清空关键词',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                          unawaited(widget.controller.refreshSessions());
+                        },
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      ),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: TravelColors.surface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: TravelColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: TravelColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: TravelColors.primary),
                 ),
               ),
             ),
@@ -98,47 +125,59 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 );
                 if (sessions.isEmpty) {
                   return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.travel_explore_outlined,
-                          size: 42,
-                          color: Color(0xFF809283),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _searchController.text.isEmpty
-                              ? '还没有历史行程'
-                              : '没有找到相关行程',
-                          style: const TextStyle(color: Colors.black54),
-                        ),
-                        if (_searchController.text.isNotEmpty)
-                          TextButton.icon(
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {});
-                              unawaited(widget.controller.refreshSessions());
-                            },
-                            icon: const Icon(Icons.close_rounded),
-                            label: const Text('清除搜索'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: TravelColors.surfaceMuted,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Icon(
+                              Icons.travel_explore_outlined,
+                              size: 32,
+                              color: TravelColors.primary,
+                            ),
                           ),
-                      ],
+                          const SizedBox(height: 12),
+                          Text(
+                            _searchController.text.isEmpty
+                                ? '还没有历史行程'
+                                : '没有找到相关行程',
+                            style: const TextStyle(
+                              color: TravelColors.inkMuted,
+                              fontSize: 15,
+                            ),
+                          ),
+                          if (_searchController.text.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            FilledButton.tonalIcon(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {});
+                                unawaited(widget.controller.refreshSessions());
+                              },
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              label: const Text('清除搜索'),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   );
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                   itemCount: sessions.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final session = sessions[index];
                     return Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE8E6DC)),
-                      ),
+                      decoration: TravelColors.cardDecoration(radius: 18),
                       child: Row(
                         children: [
                           Expanded(
@@ -155,9 +194,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   );
                                 }
                               },
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(18),
                               child: Padding(
-                                padding: const EdgeInsets.all(15),
+                                padding: const EdgeInsets.all(16),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -168,23 +207,56 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                         fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      session.destination,
-                                      style: const TextStyle(
-                                        color: Colors.black54,
-                                        fontSize: 12,
+                                        color: TravelColors.ink,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    Text(
-                                      _updatedLabel(session.updatedAt),
-                                      style: const TextStyle(
-                                        color: Colors.black45,
-                                        fontSize: 11,
-                                      ),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 6,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: TravelColors.primarySoft,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.place_outlined,
+                                                size: 13,
+                                                color: TravelColors.primary,
+                                              ),
+                                              const SizedBox(width: 3),
+                                              Text(
+                                                session.destination,
+                                                style: const TextStyle(
+                                                  color:
+                                                      TravelColors.primaryText,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Text(
+                                          _updatedLabel(session.updatedAt),
+                                          style: const TextStyle(
+                                            color: TravelColors.inkMuted,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
@@ -202,7 +274,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               Icons.delete_outline_rounded,
                               semanticLabel: '删除行程',
                             ),
-                            color: const Color(0xFF8C5548),
+                            color: TravelColors.danger.withValues(alpha: 0.78),
                           ),
                           const SizedBox(width: 4),
                         ],
