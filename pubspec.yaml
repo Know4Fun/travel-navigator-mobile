@@ -1,0 +1,28 @@
+name: travel_navigator_app
+description: "Travel Navigator mobile app built with Flutter."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  file_picker: ^13.4.1
+  flutter:
+    sdk: flutter
+  flutter_map: ^8.4.0
+  flutter_secure_storage: ^11.2.0
+  latlong2: ^0.10.1
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  speech_to_text: ^7.5.0
+
+dev_dependencies:
+  integration_test:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
