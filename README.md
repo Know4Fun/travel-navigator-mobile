@@ -1,72 +1,121 @@
-# Travel Navigator Mobile
+# 觅途（Travel Navigator Mobile）
 
-Flutter companion app for [Travel Navigator AIOS](https://github.com/Know4Fun/travel-navigator-aios). The project targets Android first and includes iOS support. It uses Material 3 and keeps its MIT license in this directory so `mobile/` can become the root of `Know4Fun/travel-navigator-mobile` when the beta release is accepted.
+**「觅途」**是 [Travel Navigator AIOS](https://github.com/Know4Fun/travel-navigator-aios) 的 Flutter 移动客户端，面向多智能体旅行规划场景打造。项目以 **Android** 为首要目标平台（兼容 iOS 15+），采用 Material 3 手账杂志风（Editorial）界面设计，基于 MIT 协议开源。
 
-## Current capabilities
+客户端仅与后端 REST / SSE API 通信，**不在移动端存放任何大模型 API Key**；所有大模型调度（如 Qwen、DeepSeek）与工具调用均由后端统一代理执行。
 
-- Chinese trip form with validation, structured filters, execution mode and model preset.
-- Local sample flow for conversations, follow-up prompts, searchable history and itinerary, map and AIOS result tabs.
-- FastAPI REST and SSE integration, saved-session reload, explicit retry, backend telemetry and benchmark requests.
-- Optional bearer-code beta login, with the code stored through platform secure storage.
-- Editable Chinese speech input, OpenStreetMap route map, Markdown/PDF export and native print entry points.
+## 核心功能
 
-Stage 1 is accepted. Stage 2's local Mock REST/SSE flow passed on a connected Android phone, including saved-session reload, a follow-up turn and AIOS telemetry; the travel-handbook screens have fresh device screenshots. Local beta-code restart/revocation and two-identity API isolation also passed. Stage 2 remains open: the handset has not yet produced a confirmed Mandarin transcript, live OSM tiles do not render on the tester network, TalkBack and Profile frame measurements are pending, and the release APK is unsigned. Web refresh/logout, cross-client App/Web continuation and concurrency still need end-to-end verification, and no public HTTPS host is configured. The unsigned iOS build also needs an iOS deployment-target decision because Xcode 27.2 requires iOS 15 or newer. See [the implementation plan](PLAN.md) and [test register](TEST-CASES.md) for commands, evidence and remaining gates.
+- **中文旅行规划表单**：支持目的地、天数、预算、同行人群、出行风格等结构化筛选与表单校验，以及执行模式与模型档位选择（含 Qwen / DeepSeek 档位）。
+- **多轮对话与历史会话**：支持本地 Mock 演示流与云端 FastAPI REST/SSE 实时进度流、历史会话检索与恢复、显式重试、AIOS 遥测与基准对比视图。
+- **行程、地图与导出**：时间轴日程卡片、OpenStreetMap / MapTiler 双源路线地图、可编辑中文语音输入、Markdown / PDF 导出及系统原生打印入口。
+- **可选内测码鉴权**：支持 Bearer 内测码登录，凭证通过平台安全存储持久化。
 
-## Requirements
+## 当前进度
 
-- Flutter 3.44.7 and Dart 3.12.2
-- Android Studio / Android SDK for Android builds
-- Xcode and an Apple signing account for iOS device distribution
-- Python dependencies from the repository root when using the API
+- **已完成（Stage 1 & Stage 2 基线）**：33/33 单元测试通过；完成手账杂志风 UI 升级、自适应应用图标、「觅途」全量品牌化与独立仓库拆分；通过真机本地 Mock REST/SSE 全链路与多身份隔离验收；已跑通「觅途 App → 云端 FastAPI/AIOS 后端 → 真实大模型 API」联调。
+- **进行中（Stage 3）**：TC20 Profile 模式真机性能采样、TC11 中文语音听写、TC12 实时地图瓦片（MapTiler）、TC19 TalkBack 无障碍走查、Android 正式签名与公网 HTTPS 域名部署。
 
-## Run the local prototype
+详细计划与验收记录见 [PLAN.md](PLAN.md) 与 [TEST-CASES.md](TEST-CASES.md)。
 
-From this directory:
+## 环境要求
 
-```sh
+- Flutter `3.44.7`、Dart `3.12.2`
+- Android Studio / Android SDK（Android 构建与真机调试）
+- Xcode 15+（如需 iOS 构建）
+- Python 3.10+（如需在本地启动配套 FastAPI 后端）
+
+## 快速开始
+
+### 1. 默认配置运行（直连已配置的后端）
+
+默认后端地址配置在 `lib/config/app_config.dart` 中，直接安装依赖并运行即可：
+
+```bash
 flutter pub get
 flutter run
 ```
 
-Without `API_BASE_URL`, the app uses deterministic local sample data and does not need model credentials or a running backend.
+如需临时覆盖后端地址，可通过 `--dart-define` 指定：
 
-## Connect to the local mock backend
+```bash
+flutter run --dart-define=API_BASE_URL=https://api.example.com
+```
 
-From the repository root, install Python dependencies and start FastAPI with a disposable database:
+### 2. 纯本地 Mock 模式（无需后端与模型 Key）
 
-```sh
+传入 `API_BASE_URL=mock` 即可使用内置确定性样例数据体验完整交互流程：
+
+```bash
+flutter run --dart-define=API_BASE_URL=mock
+```
+
+### 3. 连接本地 Mock FastAPI 后端
+
+在后端仓库 [travel-navigator-aios](https://github.com/Know4Fun/travel-navigator-aios) 根目录启动本地服务：
+
+```bash
 python -m pip install -r requirements.txt
 AIOS_LLM_PROVIDER=mock SQLITE_DB_PATH=/tmp/travel-navigator-local.db \
   python -m uvicorn backend.api.main:app --host 0.0.0.0 --port 8000
 ```
 
-Then run the app from `mobile/`. Use `10.0.2.2` for the Android emulator to reach the host machine; use the host's LAN address on a physical device. The development Android manifest permits local cleartext HTTP. Public release builds must use HTTPS.
+随后在本仓库运行客户端（Android 模拟器使用 `10.0.2.2`，真机使用宿主机局域网 IP 或 `adb reverse tcp:8000 tcp:8000` 搭配 `127.0.0.1`）：
 
-```sh
+```bash
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-For iOS Simulator, use `http://127.0.0.1:8000`. The deterministic mock provider may emit progress events before returning its saved result. Beta authentication stays disabled in this local setup.
+> 说明：Debug 构建在 Android 上允许局域网/调试用明文 HTTP；公开发布的 Release 构建默认关闭明文 HTTP，生产环境请配合 HTTPS 域名使用。
 
-## Verify
+## 测试与构建
 
-```sh
+### 静态检查、单元测试与调试包
+
+```bash
 flutter analyze
 flutter test
 flutter build apk --debug
 ```
 
-The integration test expects a running local mock API and a connected Android device. Run it with `flutter test integration_test -d "$ANDROID_DEVICE_ID"` after setting `ANDROID_DEVICE_ID` to the ID shown by `flutter devices`. It is not a substitute for physical-device microphone, map tiles, file picker, printing or signing acceptance. Tile usage must follow the [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/): keep attribution visible, identify the app, honor caching headers, cache only on-demand viewed tiles and do not bulk-prefetch.
+### 集成测试与 TC20 性能压测
 
-For a local unsigned release build, run `flutter build apk --release`. Before a beta distribution build, copy `android/key.properties.example` to `android/key.properties`, point `storeFile` to a private upload keystore and provide local passwords. Both files and the keystore are ignored by Git. Release builds remain unsigned when those values are absent; use `apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk` to confirm a distribution APK's signer.
+- 连接真机后运行端到端 Mock 后端集成测试：
+  ```bash
+  flutter test integration_test/mock_backend_flow_test.dart \
+    -d "$ANDROID_DEVICE_ID" \
+    --dart-define=API_BASE_URL=http://127.0.0.1:8000
+  ```
+- 运行 TC20 Profile 模式冷启动与帧率基准测试：
+  ```bash
+  bash scripts/run_tc20_profile.sh
+  ```
 
-## Beta deployment
+### Release 正式包构建与签名
 
-The public beta must enable tester codes and use its own persistent SQLite file. Use an API v1 backend that includes `POST /api/v1/auth/validate`, bearer owner scoping, stable `run_id` correlation and atomic itinerary/assistant-message persistence before the final SSE event. The API and React Web app can share one HTTPS origin; see [the public-beta operations guide](../docs/deployment/public-beta.md) and the sample [Caddyfile](../deploy/beta/Caddyfile). Do not put model keys, tester codes, signing credentials or server-specific values in this repository. Before publishing the standalone app repository, pin its documented backend compatibility to a released backend commit.
+1. 直接构建未签名 Release APK：
+   ```bash
+   flutter build apk --release
+   ```
+2. 如需签名分发，复制 `android/key.properties.example` 为 `android/key.properties`，填写本地 keystore 路径与密码（相关文件与 keystore 已加入 `.gitignore`，切勿提交到仓库）。构建后可通过以下命令校验签名：
+   ```bash
+   apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+   ```
 
-## Product specification and learning
+### 地图瓦片合规与备选源
 
-- [SPEC.md](SPEC.md) defines R1–R8 behavior, accessibility and performance rules.
-- [PLAN.md](PLAN.md) records the staged spec-driven implementation.
-- [TEST-CASES.md](TEST-CASES.md) maps TC01–TC20 to expected and observed acceptance evidence.
-- [Flutter learning guide](docs/LEARNING-GUIDE.md) walks through the implementation in a beginner-friendly sequence.
+- 默认使用 OpenStreetMap 瓦片，须遵守 [OpenStreetMap 瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)（保留版权署名、标识应用 UA、遵循缓存头、禁止批量预抓取）。
+- 若测试网络无法直连 OSM，可通过 `--dart-define=MAPTILER_API_KEY=<你的Key>` 切换至 MapTiler 备选瓦片源。
+
+## 安全与部署说明
+
+- 公网内测环境建议在后端开启内测码校验（`BETA_AUTH_ENABLED=true`）并使用持久化 SQLite 路径及 HTTPS 反向代理，部署脚本与 Caddy / systemd 样例见主仓库 [Travel Navigator AIOS](https://github.com/Know4Fun/travel-navigator-aios)。
+- **切勿**将模型 API Key、内测码、签名 keystore 或个人服务器敏感凭证提交至本仓库。
+
+## 项目文档
+
+- [DESIGN.md](DESIGN.md)：手账杂志风视觉规范与排版体系
+- [SPEC.md](SPEC.md)：R1–R8 功能需求、无障碍与性能指标
+- [PLAN.md](PLAN.md)：分阶段规格驱动开发计划
+- [TEST-CASES.md](TEST-CASES.md)：TC01–TC20 测试用例与验收证据
+- [docs/LEARNING-GUIDE.md](docs/LEARNING-GUIDE.md)：Flutter 客户端实现导读
